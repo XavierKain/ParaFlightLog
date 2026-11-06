@@ -433,7 +433,7 @@ struct DashboardView: View {
     // MARK: - Helpers
 
     /// Section title with a "see all" affordance jumping to the related tab.
-    private func sectionHeader(_ title: String, tab: Int) -> some View {
+    private func sectionHeader(_ title: LocalizedStringKey, tab: Int) -> some View {
         HStack {
             Text(title)
                 .font(.headline)
@@ -564,7 +564,7 @@ private struct DashboardConditionsCard: View {
 
 private struct DashboardStatCard: View {
     let value: String
-    let label: String
+    let label: LocalizedStringKey
     let symbol: String
     let color: Color
 

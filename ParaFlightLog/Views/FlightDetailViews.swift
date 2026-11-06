@@ -657,7 +657,7 @@ struct TrackShareSheet: UIViewControllerRepresentable {
 // MARK: - DetailStatCard (stat card for the detail view)
 
 struct DetailStatCard: View {
-    let title: String
+    let title: LocalizedStringKey
     let value: String
     let color: Color
     let icon: String

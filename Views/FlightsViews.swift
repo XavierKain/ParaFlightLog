@@ -570,7 +570,7 @@ struct LatestFlightCard: View {
 struct StatCard: View {
     let value: String
     let unit: String
-    let label: String
+    let label: LocalizedStringKey
     let icon: String
     let color: Color
 
