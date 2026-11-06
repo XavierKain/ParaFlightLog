@@ -251,6 +251,13 @@ private struct IOSRootView: View {
                     hasInitialized = true
                     logInfo("IOSRootView first appear (UI is now on screen)", category: .general)
 
+                    // Screenshot runs only: fills an empty store with
+                    // invented flights. No-op in any build a tester can
+                    // install, which has no way to pass the argument.
+                    if DemoData.isRequested {
+                        DemoData.seed(into: dataController.modelContext)
+                    }
+
                     watchManager.dataController = dataController
                     watchManager.locationService = locationService
                     dataController.watchConnectivityManager = watchManager

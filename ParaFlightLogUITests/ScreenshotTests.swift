@@ -17,6 +17,10 @@ final class ScreenshotTests: XCTestCase {
     func testScreenshots() throws {
         let app = XCUIApplication()
         setupSnapshot(app)
+        // A logbook with nothing in it photographs as an empty list. Ask the
+        // app to invent one rather than photographing real flights, whose GPS
+        // tracks and dates would be published along with the screenshot.
+        app.launchArguments.append("-SoarXDemoData")
         app.launch()
 
         // Wait for app to load
