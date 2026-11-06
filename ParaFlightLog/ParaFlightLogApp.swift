@@ -258,6 +258,13 @@ private struct IOSRootView: View {
                         DemoData.seed(into: dataController.modelContext)
                     }
 
+                    // Screenshot runs only: restores a .paraflightlog bundle
+                    // the capture script dropped in Documents, replacing
+                    // whatever the store held.
+                    if ScreenshotBackupImport.isRequested {
+                        ScreenshotBackupImport.run(dataController: dataController)
+                    }
+
                     watchManager.dataController = dataController
                     watchManager.locationService = locationService
                     dataController.watchConnectivityManager = watchManager

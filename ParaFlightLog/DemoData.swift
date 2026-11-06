@@ -256,3 +256,57 @@ private struct DemoFlight {
         }
     }
 }
+
+// MARK: - Real-logbook import for screenshots
+
+/// Loads a `.paraflightlog` backup sitting in the app's Documents directory.
+///
+/// The invented logbook above is the right source for anything published.
+/// This is the other case: screenshots the owner of the data asked for, built
+/// from their own backup rather than from a fiction. Rather than teach the
+/// screenshot run to reach outside the sandbox, the capture script copies a
+/// bundle into the container first and this picks up whatever it finds.
+///
+/// Guarded exactly like `DemoData`: it runs only when the launch argument is
+/// present, which no installable build can pass.
+enum ScreenshotBackupImport {
+
+    static let launchArgument = "-SoarXImportBackup"
+
+    static var isRequested: Bool {
+        ProcessInfo.processInfo.arguments.contains(launchArgument)
+    }
+
+    /// Replaces the store's contents with the first backup found in Documents.
+    ///
+    /// `.replace` rather than `.merge`: a screenshot run wants the backup's
+    /// logbook exactly, not the backup layered over whatever the simulator
+    /// happened to be holding.
+    @MainActor
+    static func run(dataController: DataController) {
+        let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)
+        guard let root = documents.first else {
+            logError("Screenshot import: no Documents directory", category: .general)
+            return
+        }
+
+        let candidates = (try? FileManager.default.contentsOfDirectory(
+            at: root, includingPropertiesForKeys: nil
+        )) ?? []
+
+        guard let bundle = candidates.first(where: { $0.pathExtension == "paraflightlog" }) else {
+            logError("Screenshot import: no .paraflightlog bundle in Documents", category: .general)
+            return
+        }
+
+        logInfo("Screenshot import: restoring \(bundle.lastPathComponent)", category: .general)
+        BackupManager.importBackup(from: bundle, dataController: dataController, mode: .replace) { result in
+            switch result {
+            case .success(let summary):
+                logInfo("Screenshot import: \(summary.flightsImported) flights, \(summary.wingsImported) wings, \(summary.spotsImported) spots", category: .general)
+            case .failure(let error):
+                logError("Screenshot import failed: \(error.localizedDescription)", category: .general)
+            }
+        }
+    }
+}
