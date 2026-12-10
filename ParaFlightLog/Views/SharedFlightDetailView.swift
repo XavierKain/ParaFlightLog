@@ -134,20 +134,37 @@ struct SharedFlightDetailView: View {
 
     // MARK: Track map
 
-    /// The shared track coloured by ground speed (green → red between the
-    /// 5th and 95th speed percentiles), with takeoff/landing markers.
+    /// The shared track, cased and coloured by vertical speed — the same
+    /// treatment as the owner's own flight detail, so a shared flight is not
+    /// read against a different key.
     private func trackMap(_ track: [GPSTrackPoint]) -> some View {
         Map(initialPosition: .region(Self.region(for: track))) {
-            if let segments = Self.speedSegments(track) {
-                ForEach(Array(segments.enumerated()), id: \.offset) { _, segment in
-                    MapPolyline(coordinates: segment.coordinates)
-                        .stroke(segment.color, lineWidth: 3)
+            if let gradient = FlightTrackGradient.runs(for: track) {
+                ForEach(gradient.runs) { run in
+                    MapPolyline(coordinates: run.coordinates)
+                        .stroke(TrackTintPalette.casingColor,
+                                style: StrokeStyle(
+                                    lineWidth: TrackTintPalette.lineWidth + TrackTintPalette.casingWidth * 2,
+                                    lineCap: .round, lineJoin: .round))
+                }
+                ForEach(gradient.runs) { run in
+                    MapPolyline(coordinates: run.coordinates)
+                        .stroke(TrackTintPalette.color(run.tint, kind: gradient.kind),
+                                style: StrokeStyle(lineWidth: TrackTintPalette.lineWidth,
+                                                   lineCap: .round, lineJoin: .round))
                 }
             } else {
-                MapPolyline(coordinates: track.map {
+                let coordinates = track.map {
                     CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude)
-                })
-                .stroke(.blue, lineWidth: 3)
+                }
+                MapPolyline(coordinates: coordinates)
+                    .stroke(TrackTintPalette.casingColor,
+                            style: StrokeStyle(
+                                lineWidth: TrackTintPalette.lineWidth + TrackTintPalette.casingWidth * 2,
+                                lineCap: .round, lineJoin: .round))
+                MapPolyline(coordinates: coordinates)
+                    .stroke(.blue, style: StrokeStyle(lineWidth: TrackTintPalette.lineWidth,
+                                                      lineCap: .round, lineJoin: .round))
             }
             if let first = track.first {
                 Marker("Takeoff", systemImage: "flag.fill",
@@ -162,7 +179,20 @@ struct SharedFlightDetailView: View {
         }
     }
 
+    /// Frames what is drawn: a stray fix from a lost signal is dropped from
+    /// the runs, and framing to it squeezed the flight into a corner.
     private static func region(for track: [GPSTrackPoint]) -> MKCoordinateRegion {
+        if let drawn = FlightTrackGradient.runs(for: track)?.runs.flatMap(\.coordinates), drawn.count >= 2 {
+            let lats = drawn.map(\.latitude), lons = drawn.map(\.longitude)
+            let minLat = lats.min() ?? 0, maxLat = lats.max() ?? 0
+            let minLon = lons.min() ?? 0, maxLon = lons.max() ?? 0
+            return MKCoordinateRegion(
+                center: CLLocationCoordinate2D(latitude: (minLat + maxLat) / 2,
+                                               longitude: (minLon + maxLon) / 2),
+                span: MKCoordinateSpan(latitudeDelta: max(0.01, (maxLat - minLat) * 1.3),
+                                       longitudeDelta: max(0.01, (maxLon - minLon) * 1.3))
+            )
+        }
         let lats = track.map(\.latitude)
         let lons = track.map(\.longitude)
         let minLat = lats.min() ?? 0, maxLat = lats.max() ?? 0
@@ -174,39 +204,6 @@ struct SharedFlightDetailView: View {
         )
     }
 
-    private struct TrackSegment {
-        let coordinates: [CLLocationCoordinate2D]
-        let color: Color
-    }
-
-    /// Same speed-colouring approach as the local flight detail (chunked
-    /// polylines, 5th–95th percentile scaling). Nil without enough speeds.
-    private static func speedSegments(_ track: [GPSTrackPoint], maxSegments: Int = 120) -> [TrackSegment]? {
-        let speeds = track.compactMap(\.speed)
-        guard track.count >= 4, speeds.count >= track.count / 2 else { return nil }
-
-        let sorted = speeds.sorted()
-        let low = sorted[Int(Double(sorted.count - 1) * 0.05)]
-        let high = sorted[Int(Double(sorted.count - 1) * 0.95)]
-        let span = max(high - low, 0.1)
-
-        let chunkSize = max(2, track.count / maxSegments)
-        var segments: [TrackSegment] = []
-        var start = 0
-        while start < track.count - 1 {
-            let end = min(start + chunkSize, track.count - 1)
-            let chunk = Array(track[start...end])
-            let chunkSpeeds = chunk.compactMap(\.speed)
-            let average = chunkSpeeds.isEmpty ? low : chunkSpeeds.reduce(0, +) / Double(chunkSpeeds.count)
-            let t = min(max((average - low) / span, 0), 1)
-            segments.append(TrackSegment(
-                coordinates: chunk.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) },
-                color: Color(hue: 0.33 * (1 - t), saturation: 0.85, brightness: 0.9)
-            ))
-            start = end
-        }
-        return segments.isEmpty ? nil : segments
-    }
 
     // MARK: Stats
 

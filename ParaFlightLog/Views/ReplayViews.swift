@@ -43,6 +43,56 @@ nonisolated enum VarioPalette {
     }
 }
 
+// MARK: - Flight track tint palette
+
+/// Colours the track drawn on a flight's map. Separate from `VarioPalette`,
+/// which serves the 3D replay: that ramp spans ±4 m/s and is centred on cyan,
+/// which washed a real paraglider track — almost all of it inside ±1 m/s —
+/// into one pale mid-tone.
+nonisolated enum TrackTintPalette {
+    /// Sink → slate → climb. No pale middle: a near-neutral glide still has to
+    /// read against both terrain and water.
+    private static let vario: [(t: Double, r: Double, g: Double, b: Double)] = [
+        (-1.00, 0.08, 0.35, 0.92),
+        (-0.35, 0.20, 0.55, 0.90),
+        ( 0.00, 0.50, 0.53, 0.58),
+        ( 0.35, 1.00, 0.62, 0.08),
+        ( 1.00, 0.92, 0.12, 0.08)
+    ]
+
+    /// Slow → fast, for a `tint` in 0…1. The legacy ramp, kept for tracks
+    /// logged without altitude.
+    private static func speedColor(_ tint: Double) -> Color {
+        Color(hue: 0.33 * (1 - min(max(tint, 0), 1)), saturation: 0.85, brightness: 0.9)
+    }
+
+    static func color(_ tint: Double, kind: TrackTintKind) -> Color {
+        guard kind == .vario else { return speedColor(tint) }
+        let v = min(max(tint, -1), 1)
+        for i in 0..<(vario.count - 1) {
+            let a = vario[i], b = vario[i + 1]
+            if v <= b.t {
+                let f = b.t > a.t ? (v - a.t) / (b.t - a.t) : 0
+                return Color(red: a.r + (b.r - a.r) * f,
+                             green: a.g + (b.g - a.g) * f,
+                             blue: a.b + (b.b - a.b) * f)
+            }
+        }
+        let last = vario[vario.count - 1]
+        return Color(red: last.r, green: last.g, blue: last.b)
+    }
+
+    /// Width of the dark casing drawn under the track.
+    ///
+    /// A coloured line alone competes with whatever the basemap puts beneath
+    /// it, and where a track crosses itself — every thermal, every ridge beat —
+    /// there is nothing to tell one pass from the next. The casing is what
+    /// makes the line read as one object lying on top of the map.
+    static let casingWidth: CGFloat = 2.0
+    static let lineWidth: CGFloat = 4.5
+    static let casingColor = Color.black.opacity(0.55)
+}
+
 // MARK: - AltitudeProfileScrubber
 
 /// Timeline scrubber drawn as the flight's altitude profile: the flown part is
@@ -144,5 +194,63 @@ struct AltitudeProfileScrubber: View {
                 path.closeSubpath()
             }
         }
+    }
+}
+
+// MARK: - Track gradient legend
+
+/// The key for the coloured track on a flight map.
+///
+/// Small and horizontal rather than a labelled scale: the point is to say what
+/// the colours mean at a glance, not to let anyone read a value off the map.
+struct TrackGradientLegend: View {
+    let kind: TrackTintKind
+
+    private var stops: [Color] {
+        let samples = stride(from: -1.0, through: 1.0, by: 0.1)
+        switch kind {
+        case .vario: return samples.map { TrackTintPalette.color($0, kind: .vario) }
+        case .speed: return stride(from: 0.0, through: 1.0, by: 0.05).map {
+            TrackTintPalette.color($0, kind: .speed)
+        }
+        }
+    }
+
+    var body: some View {
+        HStack(spacing: 8) {
+            // Written out rather than picked with a ternary: a conditional
+            // between two literals can resolve to Text's plain-String
+            // overload, which never reaches the string catalog. The app has
+            // already shipped that bug once.
+            if kind == .vario {
+                Text("Sinking").modifier(TrackGradientLegendLabel())
+            } else {
+                Text("Slower").modifier(TrackGradientLegendLabel())
+            }
+
+            LinearGradient(colors: stops, startPoint: .leading, endPoint: .trailing)
+                .frame(height: 6)
+                .clipShape(Capsule())
+                .overlay(Capsule().strokeBorder(.black.opacity(0.25), lineWidth: 0.5))
+
+            if kind == .vario {
+                Text("Climbing").modifier(TrackGradientLegendLabel())
+            } else {
+                Text("Faster").modifier(TrackGradientLegendLabel())
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(kind == .vario
+                            ? "Track colour: blue is sinking, red is climbing"
+                            : "Track colour: green is slower, red is faster")
+    }
+}
+
+/// Shared styling for the legend's two end labels.
+private struct TrackGradientLegendLabel: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .font(.caption2)
+            .foregroundStyle(.secondary)
     }
 }

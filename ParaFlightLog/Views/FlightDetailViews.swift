@@ -30,6 +30,13 @@ struct FlightDetailView: View {
 
     // Region showing the whole GPS track
     private var mapRegion: MKCoordinateRegion {
+        // Frame what is actually drawn, not every recorded fix. A single
+        // stray position from a lost signal is dropped from the runs, and
+        // framing to it squeezed the real flight into a corner of the map.
+        let drawn = trackGradient?.runs.flatMap(\.coordinates)
+        if let drawn, drawn.count >= 2 {
+            return Self.region(enclosing: drawn)
+        }
         if let track = flight.gpsTrack, !track.isEmpty {
             let lats = track.map { $0.latitude }
             let lons = track.map { $0.longitude }
@@ -59,47 +66,29 @@ struct FlightDetailView: View {
         )
     }
 
-    /// One speed-coloured chunk of the GPS track.
-    private struct TrackSegment {
-        let coordinates: [CLLocationCoordinate2D]
-        let color: Color
+    /// A region holding every coordinate, with a margin so the track does not
+    /// touch the map's edge.
+    private static func region(enclosing coordinates: [CLLocationCoordinate2D]) -> MKCoordinateRegion {
+        let lats = coordinates.map(\.latitude)
+        let lons = coordinates.map(\.longitude)
+        let minLat = lats.min() ?? 0, maxLat = lats.max() ?? 0
+        let minLon = lons.min() ?? 0, maxLon = lons.max() ?? 0
+        return MKCoordinateRegion(
+            center: CLLocationCoordinate2D(latitude: (minLat + maxLat) / 2,
+                                           longitude: (minLon + maxLon) / 2),
+            span: MKCoordinateSpan(latitudeDelta: max(0.01, (maxLat - minLat) * 1.3),
+                                   longitudeDelta: max(0.01, (maxLon - minLon) * 1.3))
+        )
     }
 
-    /// Splits the track into ~120 chunks coloured by their average ground
-    /// speed (green = slow … red = fast, scaled between the track's 5th and
-    /// 95th speed percentiles so outliers don't flatten the gradient).
-    /// Returns nil when too few points carry a speed — the caller then draws
-    /// the classic single blue line.
-    private static func speedSegments(_ track: [GPSTrackPoint], maxSegments: Int = 120) -> [TrackSegment]? {
-        let speeds = track.compactMap(\.speed)
-        guard track.count >= 4, speeds.count >= track.count / 2 else { return nil }
-
-        let sorted = speeds.sorted()
-        let low = sorted[Int(Double(sorted.count - 1) * 0.05)]
-        let high = sorted[Int(Double(sorted.count - 1) * 0.95)]
-        let span = max(high - low, 0.1)
-
-        let chunkSize = max(2, track.count / maxSegments)
-        var segments: [TrackSegment] = []
-        var start = 0
-        while start < track.count - 1 {
-            // Overlap by one point so consecutive segments join seamlessly.
-            let end = min(start + chunkSize, track.count - 1)
-            let chunk = Array(track[start...end])
-            let chunkSpeeds = chunk.compactMap(\.speed)
-            let average = chunkSpeeds.isEmpty
-                ? low
-                : chunkSpeeds.reduce(0, +) / Double(chunkSpeeds.count)
-            let t = min(max((average - low) / span, 0), 1)
-            // Hue 0.33 (green) → 0.0 (red).
-            let color = Color(hue: 0.33 * (1 - t), saturation: 0.85, brightness: 0.9)
-            segments.append(TrackSegment(
-                coordinates: chunk.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) },
-                color: color
-            ))
-            start = end
-        }
-        return segments.isEmpty ? nil : segments
+    /// The track's coloured runs, built once per flight.
+    ///
+    /// Colouring moved from ground speed to vertical speed here: see
+    /// `FlightTrackGradient`, which explains why speed was close to the wrong
+    /// variable for a wing.
+    private var trackGradient: (runs: [TrackRun], kind: TrackTintKind)? {
+        guard let track = flight.gpsTrack, track.count >= 2 else { return nil }
+        return FlightTrackGradient.runs(for: track)
     }
 
     var body: some View {
@@ -113,16 +102,38 @@ struct FlightDetailView: View {
                             // ground speed (green → yellow → red). Falls back
                             // to a single blue line when no speeds were logged.
                             if let track = flight.gpsTrack, track.count >= 2 {
-                                if let segments = Self.speedSegments(track) {
-                                    ForEach(Array(segments.enumerated()), id: \.offset) { _, segment in
-                                        MapPolyline(coordinates: segment.coordinates)
-                                            .stroke(segment.color, lineWidth: 3)
+                                // Casing for every run first, then the
+                                // colours: drawn run by run, a later run's
+                                // casing would cover the colour of the one
+                                // before it at each join. Per run rather than
+                                // one polyline over the whole track, so a
+                                // break at a GPS gap stays a break.
+                                if let gradient = trackGradient {
+                                    ForEach(gradient.runs) { run in
+                                        MapPolyline(coordinates: run.coordinates)
+                                            .stroke(TrackTintPalette.casingColor,
+                                                    style: StrokeStyle(
+                                                        lineWidth: TrackTintPalette.lineWidth + TrackTintPalette.casingWidth * 2,
+                                                        lineCap: .round, lineJoin: .round))
+                                    }
+                                    ForEach(gradient.runs) { run in
+                                        MapPolyline(coordinates: run.coordinates)
+                                            .stroke(TrackTintPalette.color(run.tint, kind: gradient.kind),
+                                                    style: StrokeStyle(lineWidth: TrackTintPalette.lineWidth,
+                                                                       lineCap: .round, lineJoin: .round))
                                     }
                                 } else {
-                                    MapPolyline(coordinates: track.map {
+                                    let coordinates = track.map {
                                         CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude)
-                                    })
-                                    .stroke(.blue, lineWidth: 3)
+                                    }
+                                    MapPolyline(coordinates: coordinates)
+                                        .stroke(TrackTintPalette.casingColor,
+                                                style: StrokeStyle(
+                                                    lineWidth: TrackTintPalette.lineWidth + TrackTintPalette.casingWidth * 2,
+                                                    lineCap: .round, lineJoin: .round))
+                                    MapPolyline(coordinates: coordinates)
+                                        .stroke(.blue, style: StrokeStyle(lineWidth: TrackTintPalette.lineWidth,
+                                                                          lineCap: .round, lineJoin: .round))
                                 }
 
                                 // Takeoff marker (green)
@@ -157,6 +168,13 @@ struct FlightDetailView: View {
                                     .foregroundStyle(.secondary)
                             }
                             .padding(.horizontal)
+
+                            // Without this the colours are decoration: a red
+                            // stretch could as easily mean fast as climbing.
+                            if let gradient = trackGradient {
+                                TrackGradientLegend(kind: gradient.kind)
+                                    .padding(.horizontal)
+                            }
 
                             if track.count >= 2 {
                                 Button {
