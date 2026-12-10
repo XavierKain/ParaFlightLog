@@ -1,3 +1,4 @@
+require "shellwords"
 # fastlane — SoarX (ParaFlightLog v20) → TestFlight
 #
 # Deux chemins d'upload, même destination :
@@ -42,6 +43,28 @@ ALL_IDS = [APP_ID, WIDGET_ID, WATCH_ID, WATCH_WIDGET_ID].freeze
 #   • ASC_KEY_FILEPATH — chemin du .p8 sur le disque. Le cas local : rien à
 #     encoder, fastlane lit le fichier lui-même.
 #   • ASC_KEY_P8_BASE64 — le .p8 encodé. Le cas CI, où il n'y a pas de fichier.
+# Arguments xcodebuild pour la signature automatique.
+#
+# `-allowProvisioningUpdates` ne suffit pas seul : xcodebuild exige soit un
+# compte développeur enregistré dans les réglages Xcode, soit les trois
+# paramètres de clé App Store Connect ci-dessous. Sans l'un des deux, la
+# signature échoue en « No Accounts: Add a new account in Accounts settings »,
+# et l'erreur affichée nomme le certificat de développement, ce qui envoie
+# chercher le problème au mauvais endroit.
+def provisioning_xcargs
+  args = ["-allowProvisioningUpdates"]
+  key_path = ENV["ASC_KEY_FILEPATH"]
+  if key_path && !key_path.empty?
+    expanded = File.expand_path(key_path)
+    if File.exist?(expanded)
+      args << "-authenticationKeyPath #{Shellwords.escape(expanded)}"
+      args << "-authenticationKeyID #{Shellwords.escape(ENV.fetch('ASC_KEY_ID'))}"
+      args << "-authenticationKeyIssuerID #{Shellwords.escape(ENV.fetch('ASC_ISSUER_ID'))}"
+    end
+  end
+  args.join(" ")
+end
+
 def asc_api_key
   key_path = ENV["ASC_KEY_FILEPATH"]
   if key_path && !key_path.empty?
@@ -156,8 +179,8 @@ platform :ios do
       scheme: SCHEME,
       export_method: "app-store",
       # Signature auto : Xcode résout les profils de TOUTES les cibles
-      # (app, widget iOS, watch app, widget watch) avec ton compte.
-      xcargs: "-allowProvisioningUpdates"
+      # (app, widget iOS, watch app, widget watch) via la clé API.
+      xcargs: provisioning_xcargs
     )
 
     # La conformité chiffrement est déclarée à la COMPILATION
