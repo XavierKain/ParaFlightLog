@@ -12,6 +12,9 @@
 		25145C2C2EDE61D80095D7A9 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 25145C2B2EDE61D80095D7A9 /* WidgetKit.framework */; };
 		25145C2E2EDE61D80095D7A9 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 25145C2D2EDE61D80095D7A9 /* SwiftUI.framework */; };
 		25145C3B2EDE61D90095D7A9 /* ParaFlightLogWidgetExtensionExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 25145C292EDE61D80095D7A9 /* ParaFlightLogWidgetExtensionExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		AB0000912EFF0000000C0091 /* ParagliderGlyph.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000992EFF0000000C0099 /* ParagliderGlyph.swift */; };
+		AB0000922EFF0000000C0092 /* ParagliderGlyph.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000992EFF0000000C0099 /* ParagliderGlyph.swift */; };
+		AB0000932EFF0000000C0093 /* ParagliderGlyph.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000992EFF0000000C0099 /* ParagliderGlyph.swift */; };
 		25145C442EDF01FE0095D7A9 /* SharedModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25C9798F2EDBB5DA009233B8 /* SharedModels.swift */; };
 		2564C6572EDBB92000C716D0 /* LocationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2564C6532EDBB92000C716D0 /* LocationService.swift */; };
 		2564C6582EDBB92000C716D0 /* DataController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2564C6522EDBB92000C716D0 /* DataController.swift */; };
@@ -125,6 +128,7 @@
 		257C68D52ECB7559005F3773 /* ParaFlightLog.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ParaFlightLog.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		257C68E92ECB7650005F3773 /* ParaFlightLogWatch Watch App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "ParaFlightLogWatch Watch App.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		25C9798E2EDBB5DA009233B8 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		AB0000992EFF0000000C0099 /* ParagliderGlyph.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParagliderGlyph.swift; sourceTree = "<group>"; };
 		25C9798F2EDBB5DA009233B8 /* SharedModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedModels.swift; sourceTree = "<group>"; };
 		362EAB42550846EE9491A703 /* ZipBackup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZipBackup.swift; sourceTree = "<group>"; };
 		38054EE6ECB34782BD8BBD6F /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
@@ -279,6 +283,7 @@
 				2564C6532EDBB92000C716D0 /* LocationService.swift */,
 				2564C6552EDBB92000C716D0 /* Views */,
 				2564C6562EDBB92000C716D0 /* WatchConnectivityManager.swift */,
+				AB0000992EFF0000000C0099 /* ParagliderGlyph.swift */,
 				25C9798F2EDBB5DA009233B8 /* SharedModels.swift */,
 				362EAB42550846EE9491A703 /* ZipBackup.swift */,
 				257C68D72ECB7559005F3773 /* ParaFlightLog */,
@@ -544,6 +549,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AB0000922EFF0000000C0092 /* ParagliderGlyph.swift in Sources */,
 				25145C442EDF01FE0095D7A9 /* SharedModels.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -552,6 +558,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AB0000912EFF0000000C0091 /* ParagliderGlyph.swift in Sources */,
 				25C979922EDBB5DA009233B8 /* SharedModels.swift in Sources */,
 				25C979932EDBB5DA009233B8 /* Models.swift in Sources */,
 				2564C6572EDBB92000C716D0 /* LocationService.swift in Sources */,
@@ -589,6 +596,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AB0000932EFF0000000C0093 /* ParagliderGlyph.swift in Sources */,
 				AB0000012EFF0000000C0001 /* SharedModels.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

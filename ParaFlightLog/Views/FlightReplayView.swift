@@ -329,9 +329,9 @@ struct FlightReplayView: View {
                 Circle()
                     .stroke(VarioPalette.color(current.verticalSpeed ?? 0), lineWidth: 3)
                     .frame(width: 46, height: 46)
-                Image(systemName: "figure.fall")
-                    .font(.title2)
+                ParagliderGlyphView()
                     .foregroundStyle(.white)
+                    .frame(width: 24, height: 24)
                     .shadow(color: .black.opacity(0.5), radius: 2)
                     .rotationEffect(.degrees(current.heading - cam.heading))
             }

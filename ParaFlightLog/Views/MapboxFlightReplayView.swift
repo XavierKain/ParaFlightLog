@@ -420,11 +420,11 @@ struct MapboxFlightReplayView: View {
             UIBezierPath(ovalIn: CGRect(x: 0, y: 0, width: side, height: side)).fill()
             color.setFill()
             UIBezierPath(ovalIn: CGRect(x: 2, y: 2, width: side - 4, height: side - 4)).fill()
-            let config = UIImage.SymbolConfiguration(pointSize: 11, weight: .bold)
-            if let glyph = UIImage(systemName: "figure.fall", withConfiguration: config)?
-                .withTintColor(.white, renderingMode: .alwaysOriginal) {
-                glyph.draw(in: CGRect(x: 6.5, y: 6.5, width: 13, height: 13))
-            }
+            // "figure.fall" is a person falling out of the sky, which is the
+            // one thing a paraglider pilot is not doing. The app's own wing
+            // mark says it instead.
+            ParagliderGlyph.image(side: 15, color: .white)
+                .draw(in: CGRect(x: 5.5, y: 5.5, width: 15, height: 15))
         }
     }
 
