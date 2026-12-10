@@ -17,6 +17,22 @@
         }
       }
     },
+    "Break-in trim (once)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einflieg-Trimmung (einmalig)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réglage de rodage (une fois)"
+          }
+        }
+      }
+    },
     "Climbing" : {
       "localizations" : {
         "de" : {
@@ -61,6 +77,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plus rapide"
+          }
+        }
+      }
+    },
+    "Full trim" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Komplette Trimmung"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réglage complet"
           }
         }
       }
@@ -113,6 +145,38 @@
         }
       }
     },
+    "Relive & analyze" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachfliegen & auswerten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revis et analyse"
+          }
+        }
+      }
+    },
+    "Replay flights in 3D over real terrain, export GPX/IGC tracks, and follow your hours, spots and progression in Stats." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spiele Flüge in 3D über echtem Gelände ab, exportiere GPX/IGC-Tracks und verfolge Stunden, Spots und Fortschritt in den Statistiken."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rejoue tes vols en 3D sur le relief réel, exporte tes traces GPX/IGC, et suis tes heures, tes spots et ta progression dans les stats."
+          }
+        }
+      }
+    },
     "Sinking" : {
       "localizations" : {
         "de" : {
@@ -161,6 +225,22 @@
         }
       }
     },
+    "Start a flight on your Apple Watch: altitude, speed, G-force and GPS track are recorded live. No flight is ever lost — even offline, it syncs to your iPhone when reconnected." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starte einen Flug auf deiner Apple Watch: Höhe, Geschwindigkeit, G-Kraft und GPS-Track werden live aufgezeichnet. Kein Flug geht verloren — auch offline, er synchronisiert sich bei der nächsten Verbindung mit deinem iPhone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Démarre un vol sur ton Apple Watch : altitude, vitesse, force G et trace GPS sont enregistrées en direct. Aucun vol n'est perdu — même hors ligne, il se synchronise avec ton iPhone à la reconnexion."
+          }
+        }
+      }
+    },
     "Takeoff alt." : {
       "localizations" : {
         "de" : {
@@ -205,6 +285,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spot principal"
+          }
+        }
+      }
+    },
+    "Track from your wrist" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufzeichnen vom Handgelenk"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistre depuis ton poignet"
+          }
+        }
+      }
+    },
+    "Your paragliding logbook. Every flight, every wing, every spot — in one place." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Gleitschirm-Flugbuch. Jeder Flug, jeder Schirm, jeder Spot — an einem Ort."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton carnet de vol parapente. Chaque vol, chaque voile, chaque spot — au même endroit."
           }
         }
       }

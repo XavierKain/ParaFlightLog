@@ -191,8 +191,13 @@ struct OnboardingView: View {
 private struct OnboardingPage: View {
     let symbol: String
     let symbolColor: Color
-    let title: String
-    let message: String
+    /// LocalizedStringKey, not String: every call site passes a literal, and a
+    /// String parameter sends that literal to Text's non-localizing overload,
+    /// so it never reaches the string catalog. The whole onboarding — the
+    /// first screen a new user sees — was English in a French and German app
+    /// for exactly that reason.
+    let title: LocalizedStringKey
+    let message: LocalizedStringKey
 
     var body: some View {
         VStack(spacing: 24) {

@@ -258,7 +258,9 @@ struct WingDetailView: View {
 /// One maintenance deadline row: title, remaining hours / due date detail,
 /// and a colored status badge.
 struct TrimDueRow: View {
-    let title: String
+    /// LocalizedStringKey for the same reason as `OnboardingPage.title`: both
+    /// call sites pass a literal.
+    let title: LocalizedStringKey
     let state: TrimDueState
     @Environment(DataController.self) private var dataController
 
